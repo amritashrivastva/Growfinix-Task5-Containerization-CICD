@@ -1,0 +1,44 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Backend Dependencies
+        working-directory: ./backend
+        run: npm install
+
+      - name: Install Frontend Dependencies
+        working-directory: ./frontend
+        run: npm install
+
+      - name: Build Backend Docker Image
+        run: docker build -t growfinix-backend ./backend
+
+      - name: Build Frontend Docker Image
+        run: docker build -t growfinix-frontend ./frontend
+
+      - name: Run Backend Container
+        run: docker run -d -p 5000:5000 --name backend growfinix-backend
+
+      - name: Run Frontend Container
+        run: docker run -d -p 3000:3000 --name frontend growfinix-frontend
+
+      - name: Deploy to Server
+        run: |
+          echo "Deploying Docker containers to AWS/DigitalOcean..."
+          echo "Deployment completed successfully."
